@@ -1,4 +1,5 @@
 import {toPng,getFontEmbedCSS} from 'html-to-image';import {deptName} from './ui';
+export const lastLetter={pages:[] as string[]};
 const W=794,H=1123,LH=36,CW=558,LEFT=118,SIG='\u0000sig';
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] as string));
 const SPRIG=`<svg width="70" height="70" viewBox="0 0 92 92" fill="none"><path d="M8 84C14 54 36 30 80 10" stroke="#929889" stroke-width="1.6"/><path d="M20 64c-10-2-14-10-14-17 9 0 14 7 14 17z" fill="#929889" opacity=".75"/><path d="M34 46c-8-4-10-12-8-19 8 3 12 11 8 19z" fill="#929889" opacity=".75"/><path d="M50 32c-5-7-4-14 0-19 6 5 6 13 0 19z" fill="#929889" opacity=".75"/><circle cx="66" cy="22" r="3.4" fill="#581D2B"/><circle cx="76" cy="14" r="2.6" fill="#581D2B"/><circle cx="58" cy="30" r="2.2" fill="#581D2B" opacity=".7"/></svg>`;
@@ -31,9 +32,9 @@ export async function makeLetterPdf(d:any):Promise<Blob>{
    ${corner('none','top:42px;left:42px')}${corner('scaleX(-1)','top:42px;right:42px')}${corner('scaleY(-1)','bottom:42px;left:42px')}${corner('scale(-1,-1)','bottom:42px;right:42px')}${head}
    <div style="position:absolute;left:${LEFT}px;top:${top}px;width:${CW}px">${[...ls,...Array(Math.max(0,c-ls.length)).fill('')].map(line).join('')}</div>
    <div style="position:absolute;left:0;right:0;bottom:58px;text-align:center;font:400 10px/14px 'IBM Plex Mono',monospace;letter-spacing:.22em;color:#929889">THE UNSENT DEPARTMENT · EST. 2026 · ${i+1} / ${N}</div></div>`});
- const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(host);
+ lastLetter.pages=[];const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(host);
  const {jsPDF}=await import('jspdf');const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
  try{let css:string|undefined;for(let i=0;i<html.length;i++){host.innerHTML=html[i];const node=host.firstElementChild as HTMLElement;css=css??await getFontEmbedCSS(node);
-  const img=await toPng(node,{pixelRatio:3,width:W,height:H,fontEmbedCSS:css});if(i)pdf.addPage();pdf.addImage(img,'PNG',0,0,210,297,undefined,'FAST')}}finally{host.remove()}
+  const img=await toPng(node,{pixelRatio:3,width:W,height:H,fontEmbedCSS:css});lastLetter.pages.push(img);if(i)pdf.addPage();pdf.addImage(img,'PNG',0,0,210,297,undefined,'FAST')}}finally{host.remove()}
  return pdf.output('blob')}
 export async function downloadLetterPdf(d:any):Promise<string>{const url=URL.createObjectURL(await makeLetterPdf(d));const a=document.createElement('a');a.href=url;a.download=`unsent-${d.archiveId}.pdf`;document.body.appendChild(a);a.click();a.remove();return url}
