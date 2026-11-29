@@ -1,0 +1,1 @@
+module.exports={content:['./index.html','./src/**/*.{ts,tsx}'],theme:{extend:{colors:{ivory:'#F7F3EB',oat:'#E7DFD2',wine:'#581D2B',ink:'#242321',sage:'#929889',taupe:'#B5A89A',warm:'#FFFCF7'},fontFamily:{serif:['"Cormorant Garamond"','serif'],sans:['"DM Sans"','sans-serif'],hand:['Caveat','cursive'],mono:['"IBM Plex Mono"','monospace']}}},plugins:[]};
