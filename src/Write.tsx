@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';import {useNavigate,useSearchParams,useLocation,Link} from 'react-router-dom';import {motion} from 'framer-motion';import {toPng} from 'html-to-image';
-import {downloadLetterPdf,lastLetter} from './letterPdf';import {DEPTS,MOODS,api,Envelope,Emblem,Wordmark,Seal,deptName,Nav,isInApp} from './ui';
+import {downloadLetterPdf} from './letterPdf';import {DEPTS,MOODS,api,Envelope,Emblem,Wordmark,Seal,deptName,Nav} from './ui';
 export default function Write(){const [sp]=useSearchParams(),nav=useNavigate();
  const [step,setStep]=useState(sp.get('d')?2:1),[dept,setDept]=useState(sp.get('d')||''),[title,setTitle]=useState(''),[to,setTo]=useState(''),[body,setBody]=useState(''),[mood,setMood]=useState(''),
  [mode,setMode]=useState<'unpublished'|'publish'|'private'>('unpublished'),[res,setRes]=useState<any>(null),[pdfErr,setPdfErr]=useState(false),[agree,setAgree]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[done,setDone]=useState(false);const ta=useRef<HTMLTextAreaElement>(null);
@@ -30,13 +30,10 @@ export default function Write(){const [sp]=useSearchParams(),nav=useNavigate();
    {err&&<p role="alert" className="mt-4 text-wine">{err}</p>}
    <button disabled={!agree||busy||!ok} onClick={submit} className="btn mt-8">{busy?'Sealing…':err?'Retry — seal my letter':'Seal my letter'}</button></>}
  </main>}
-export function Receipt(){const {state}=useLocation() as any,nav=useNavigate(),ref=useRef<HTMLDivElement>(null);const [copied,setCopied]=useState(false),inApp=isInApp(),[img,setImg]=useState('');
- useEffect(()=>{if(inApp&&state)setTimeout(()=>toPng(ref.current!,{pixelRatio:2,width:1080,height:1920,cacheBust:true}).then(setImg).catch(()=>{}),500)},[]);
+export function Receipt(){const {state}=useLocation() as any,nav=useNavigate(),ref=useRef<HTMLDivElement>(null);const [copied,setCopied]=useState(false);
  useEffect(()=>{if(!state)nav('/',{replace:true})},[]);if(!state)return null;
  const date=new Date(state.createdAt).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
- const dl=async()=>{const u=await toPng(ref.current!,{pixelRatio:2,width:1080,height:1920,cacheBust:true});
- if(inApp){setImg(u);try{const b=atob(u.split(',')[1]),n=new Uint8Array(b.length).map((_,i)=>b.charCodeAt(i)),f=new File([n],`${state.archiveId}.png`,{type:'image/png'});if((navigator as any).canShare?.({files:[f]}))await navigator.share({files:[f]})}catch{}return}
- const a=document.createElement('a');a.href=u;a.download=`${state.archiveId}.png`;a.click()};
+ const dl=async()=>{const u=await toPng(ref.current!,{pixelRatio:2,width:1080,height:1920,cacheBust:true});const a=document.createElement('a');a.href=u;a.download=`${state.archiveId}.png`;a.click()};
  const row=(k:string,v:string)=><div style={{display:'flex',justifyContent:'space-between',borderBottom:'1px solid #B5A89A',padding:'22px 0',fontFamily:'IBM Plex Mono',fontSize:30}}><span style={{opacity:.6}}>{k}</span><span>{v}</span></div>;
  return <><Nav/><main className="max-w-5xl mx-auto px-5 py-14 grid md:grid-cols-2 gap-12 items-start">
   <div><h1 className="h-serif text-5xl md:text-6xl">Some things are <em className="text-wine">lighter when written.</em></h1><p className="mt-5 text-lg text-ink/75">Your letter has found somewhere to belong.</p>{state.private&&<p className="mt-3 text-ink/70">The text of your letter was never saved on our servers. Keep your PDF safe, it is the only copy.</p>}
@@ -50,4 +47,4 @@ export function Receipt(){const {state}=useLocation() as any,nav=useNavigate(),r
     <div style={{marginTop:70}}><div style={{fontFamily:'IBM Plex Mono',fontSize:26,letterSpacing:6,opacity:.6}}>ARCHIVE NO.</div><div style={{fontFamily:'IBM Plex Mono',fontSize:70,color:'#581D2B',margin:'8px 0 30px'}}>{state.archiveId}</div>
      {row('DEPARTMENT',deptName(state.department))}{row('DATE',date)}{row('SENDER','Anonymous')}{row('PUBLICATION',state.private?'Private':state.publish?'Permitted':'Unpublished')}</div>
     
-    <div style={{position:'absolute',bottom:100,left:0,right:0,textAlign:'center',fontFamily:'IBM Plex Mono',fontSize:22,letterSpacing:6}}>FOR EVERYTHING LEFT UNSAID</div></div></div></div></main>{inApp&&<section className="max-w-3xl mx-auto px-5 pb-20 space-y-6"><p className="font-serif italic text-3xl">Save your files</p><p className="text-ink/75">Press and hold an image, then choose Save image. Stay on this page until you've saved. For a real PDF, open this site in your phone's browser.</p>{img&&<img src={img} alt="Receipt" className="w-full max-w-sm mx-auto"/>}{lastLetter.pages.map((p,i)=><img key={i} src={p} alt={`Letter page ${i+1}`} className="w-full max-w-md mx-auto border border-oat"/>)}</section>}</>}
+    <div style={{position:'absolute',bottom:100,left:0,right:0,textAlign:'center',fontFamily:'IBM Plex Mono',fontSize:22,letterSpacing:6}}>FOR EVERYTHING LEFT UNSAID</div></div></div></div></main></>}

@@ -12,9 +12,6 @@ CREATE TABLE sessions(sid TEXT PRIMARY KEY,sess TEXT NOT NULL,expires INTEGER NO
 CREATE INDEX idx_letters_created ON letters(created_at);`,`ALTER TABLE letters ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0;`,`DELETE FROM letters WHERE is_private=1;`];
 const v=db.prepare('PRAGMA user_version').get().user_version;migrations.slice(v).forEach((m,i)=>{db.exec(m);db.exec(`PRAGMA user_version = ${v+i+1}`)});
 if(!db.prepare('SELECT 1 FROM questions').get())db.prepare('INSERT INTO questions(text,active) VALUES(?,1)').run('What is something you wish you had said when you still had the chance?');
-const EID=process.env.ADMIN_ID,EPW=process.env.ADMIN_PASSWORD;
-if(EID&&EPW&&EPW.length>=10){const a=db.prepare('SELECT id FROM admins LIMIT 1').get(),h=bcrypt.hashSync(EPW,12);
- if(a)db.prepare('UPDATE admins SET admin_id=?,hash=?,must_change=0 WHERE id=?').run(EID,h,a.id);else db.prepare('INSERT INTO admins(admin_id,hash,must_change) VALUES(?,?,0)').run(EID,h)}
 if(!db.prepare('SELECT 1 FROM admins').get()){const id='UD-'+crypto.randomBytes(3).toString('hex').toUpperCase(),pw=crypto.randomBytes(12).toString('base64url');
  db.prepare('INSERT INTO admins(admin_id,hash) VALUES(?,?)').run(id,bcrypt.hashSync(pw,12));
  console.log(`\n=========== FIRST-TIME ADMIN SETUP (shown once) ===========\n Admin ID : ${id}\n Password : ${pw}\n You must change this password after first login.\n ==========================================================\n`);}
