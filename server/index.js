@@ -9,7 +9,7 @@ CREATE TABLE public_letters(archive_id TEXT PRIMARY KEY REFERENCES letters(archi
 CREATE TABLE admins(id INTEGER PRIMARY KEY,admin_id TEXT UNIQUE NOT NULL,hash TEXT NOT NULL,must_change INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE questions(id INTEGER PRIMARY KEY AUTOINCREMENT,text TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE TABLE sessions(sid TEXT PRIMARY KEY,sess TEXT NOT NULL,expires INTEGER NOT NULL);
-CREATE INDEX idx_letters_created ON letters(created_at);`,`ALTER TABLE letters ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0;`,`DELETE FROM letters WHERE is_private=1;`];
+CREATE INDEX idx_letters_created ON letters(created_at);`,`ALTER TABLE letters ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0;`,`DELETE FROM letters WHERE is_private=1;`,`CREATE TABLE suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT,text TEXT NOT NULL,is_read INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT (datetime('now')));`];
 const v=db.prepare('PRAGMA user_version').get().user_version;migrations.slice(v).forEach((m,i)=>{db.exec(m);db.exec(`PRAGMA user_version = ${v+i+1}`)});
 if(!db.prepare('SELECT 1 FROM questions').get())db.prepare('INSERT INTO questions(text,active) VALUES(?,1)').run('What is something you wish you had said when you still had the chance?');
 if(!db.prepare('SELECT 1 FROM admins').get()){const id='UD-'+crypto.randomBytes(3).toString('hex').toUpperCase(),pw=crypto.randomBytes(12).toString('base64url');
@@ -44,6 +44,8 @@ api.get('/archive',(req,res)=>{const dept=DEPTS.includes(req.query.dept)?req.que
  const total=db.prepare(`SELECT COUNT(*) c FROM public_letters WHERE ${w.join(' AND ')}`).get(...a).c;
  const items=db.prepare(`SELECT archive_id,department,title,substr(body,1,240) excerpt,length(body)>240 truncated,published_at FROM public_letters WHERE ${w.join(' AND ')} ORDER BY published_at ${dir} LIMIT ? OFFSET ?`).all(...a,lim,off);res.json({items,total})});
 api.get('/archive/:id',(q,r)=>{const x=db.prepare('SELECT archive_id,department,title,body,published_at FROM public_letters WHERE archive_id=?').get(q.params.id);x?r.json(x):E(r,404,'Letter not found')});
+const subLimit=rateLimit({windowMs:6e5,limit:5,standardHeaders:true,message:{error:'Too many suggestions. Please try again later.'}});
+api.post('/suggestions',subLimit,(req,res)=>{const p=z.object({text:z.string().trim().min(10).max(1000)}).safeParse(req.body);if(!p.success)return E(res,400,'Suggestion must be 10 to 1000 characters.');db.prepare('INSERT INTO suggestions(text) VALUES(?)').run(p.data.text);res.status(201).json({ok:true})});
 // ---- admin
 const A=express.Router();api.use('/admin',A);
 A.post('/login',loginLimit,(req,res)=>{const a=db.prepare('SELECT * FROM admins WHERE admin_id=?').get(String(req.body.adminId||'').trim());
@@ -73,6 +75,9 @@ A.post('/letters/:id/publish',(req,res)=>{const l=db.prepare('SELECT * FROM lett
  tx(()=>{db.prepare('INSERT INTO public_letters(archive_id,department,title,body) VALUES(?,?,?,?) ON CONFLICT(archive_id) DO UPDATE SET title=excluded.title,body=excluded.body').run(l.archive_id,l.department,p.data.title||null,p.data.body);db.prepare('UPDATE letters SET published=1,rejected=0 WHERE id=?').run(l.id)});res.json({ok:true})});
 A.post('/letters/:id/unpublish',(req,res)=>{const l=db.prepare('SELECT archive_id FROM letters WHERE id=?').get(req.params.id);if(!l)return E(res,404,'Not found');tx(()=>{db.prepare('DELETE FROM public_letters WHERE archive_id=?').run(l.archive_id);db.prepare('UPDATE letters SET published=0 WHERE archive_id=?').run(l.archive_id)});res.json({ok:true})});
 A.delete('/letters/:id',(req,res)=>{const l=db.prepare('SELECT archive_id FROM letters WHERE id=?').get(req.params.id);if(!l)return E(res,404,'Not found');tx(()=>{db.prepare('DELETE FROM public_letters WHERE archive_id=?').run(l.archive_id);db.prepare('DELETE FROM letters WHERE id=?').run(req.params.id)});res.json({ok:true})});
+A.get('/suggestions',(q,r)=>r.json(db.prepare('SELECT * FROM suggestions ORDER BY id DESC LIMIT 300').all()));
+A.patch('/suggestions/:id',(req,res)=>{const p=z.object({is_read:z.boolean()}).safeParse(req.body);if(!p.success)return E(res,400,'Bad request');db.prepare('UPDATE suggestions SET is_read=? WHERE id=?').run(p.data.is_read?1:0,req.params.id);res.json({ok:true})});
+A.delete('/suggestions/:id',(req,res)=>{db.prepare('DELETE FROM suggestions WHERE id=?').run(req.params.id);res.json({ok:true})});
 A.get('/questions',(q,r)=>r.json(db.prepare('SELECT * FROM questions ORDER BY id DESC').all()));
 A.post('/questions',(req,res)=>{const p=z.object({text:z.string().trim().min(10).max(220)}).safeParse(req.body);if(!p.success)return E(res,400,'Question must be 10–220 characters.');
  tx(()=>{db.prepare('UPDATE questions SET active=0').run();db.prepare('INSERT INTO questions(text,active) VALUES(?,1)').run(p.data.text)});res.json({ok:true})});

@@ -1,0 +1,9 @@
+import {useState} from 'react';import {Nav,Footer,api} from './ui';
+export default function Suggestions(){const [t,setT]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[done,setDone]=useState(false);const ok=t.trim().length>=10&&t.length<=1000;
+ async function send(){if(busy||!ok)return;setBusy(true);setErr('');try{await api('/api/suggestions',{method:'POST',body:JSON.stringify({text:t})});setDone(true)}catch(e:any){setErr(e.message)}setBusy(false)}
+ return <><Nav/><main className="max-w-2xl mx-auto px-5 md:px-8 py-16"><p className="lbl text-wine">Suggestion Box</p><h1 className="h-serif text-[clamp(2.5rem,7vw,5rem)] mt-4">Help us make this <em className="text-wine">better.</em></h1>
+  <p className="mt-5 text-ink/75 text-lg">Got an idea, a bug, or something you wish the website did? Tell us. It is anonymous, so please don't include personal details.</p>
+  {done?<div className="mt-10 bg-warm border border-oat p-8"><p className="h-serif italic text-4xl">Thank you.</p><p className="mt-2 text-ink/70">Your suggestion has reached the department.</p><button className="btn btn2 mt-6" onClick={()=>{setT('');setDone(false)}}>Send another</button></div>
+  :<div className="mt-10 bg-warm border border-oat shadow-xl p-6 md:p-8"><textarea value={t} onChange={e=>setT(e.target.value)} maxLength={1000} rows={7} placeholder="Your suggestion…" className="w-full bg-transparent outline-none resize-none font-serif text-xl"/>
+   <p className="lbl mt-3">{t.length} / 1000{t.trim().length<10&&' · min 10'}</p>{err&&<p role="alert" className="text-wine mt-3">{err}</p>}<button disabled={!ok||busy} onClick={send} className="btn mt-5">{busy?'Sending…':'Send suggestion'}</button></div>}
+ </main><Footer/></>}

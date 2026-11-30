@@ -35,14 +35,18 @@ export function Nav(){const [o,setO]=useState(false),[sc,setSc]=useState(false),
   <Link to="/" aria-label="unsent. home"><Wordmark/></Link>
   <nav className="hidden md:flex items-center gap-9 text-sm">{L.map(([h,t])=><a key={t} href={h} className="hover:text-wine">{t}</a>)}
    {ig&&<a href={ig} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={18}/></a>}<Link to="/write" className="btn !py-2.5">Write a Letter</Link></nav>
-  <button className="md:hidden" onClick={()=>setO(true)} aria-label="Open menu"><Menu/></button></div></header>
+  <button className="md:hidden" onClick={()=>setO(true)} aria-label="Open menu"><Menu/></button></div></header><InAppBanner/>
   {o&&<motion.div initial={{opacity:0}} animate={{opacity:1}} className="fixed inset-0 z-[60] bg-ivory p-8 flex flex-col"><button className="self-end" onClick={()=>setO(false)} aria-label="Close menu"><X size={28}/></button>
    <div className="flex-1 flex flex-col justify-center gap-6">{[...L,['/write','Write a Letter']].map(([h,t],i)=><motion.a key={t} href={h} initial={{y:20,opacity:0}} animate={{y:0,opacity:1}} transition={{delay:.08*i}} className="h-serif text-6xl italic">{t}</motion.a>)}</div></motion.div>}</>}
 export function Footer(){const [ig,setIg]=useState<string|null>(null);useEffect(()=>{api('/api/config').then(c=>setIg(c.instagram)).catch(()=>{})},[]);
  return <footer className="bg-ink text-ivory mt-24"><div className="max-w-[1400px] mx-auto px-5 md:px-10 py-16 grid md:grid-cols-12 gap-10">
   <div className="md:col-span-6"><Wordmark size="text-[clamp(4rem,10vw,9rem)]" light/><p className="lbl mt-4 text-taupe">For everything left unsaid.</p><p className="font-hand text-2xl text-taupe mt-8">Not everything needs to be sent.</p></div>
   <div className="md:col-span-3 flex flex-col gap-2 text-sm"><a href="/#departments">Departments</a><Link to="/write">Write a Letter</Link><Link to="/archive">The Archive</Link><Link to="/story">Our Story</Link></div>
-  <div className="md:col-span-3 flex flex-col gap-2 text-sm"><Link to="/story#privacy">Privacy Policy</Link><Link to="/story#guidelines">Community Guidelines</Link>{ig&&<a href={ig} target="_blank" rel="noreferrer">Instagram</a>}</div></div>
+  <div className="md:col-span-3 flex flex-col gap-2 text-sm"><Link to="/story#privacy">Privacy Policy</Link><Link to="/story#guidelines">Community Guidelines</Link><Link to="/suggestions">Suggestion Box</Link>{ig&&<a href={ig} target="_blank" rel="noreferrer">Instagram</a>}</div></div>
   <div className="border-t border-ivory/15 py-5 text-center lbl text-taupe">© 2026 The Unsent Department</div></footer>}
 
 export const fmtIST=(s:string)=>new Date(s.replace(' ','T')+(s.includes('T')?'':'Z')).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' IST';
+
+export const isInApp=()=>/Instagram|FBAN|FBAV|FB_IAB|Snapchat|Line\//i.test(navigator.userAgent);
+export function InAppBanner(){if(!isInApp())return null;const a=/Android/i.test(navigator.userAgent),intent=`intent://${location.host}${location.pathname}${location.search}#Intent;scheme=${location.protocol.replace(':','')};package=com.android.chrome;end`;
+ return <div className="bg-wine text-ivory text-sm px-4 py-3 text-center">Instagram's browser blocks downloads. {a?<a href={intent} className="underline font-medium">Open in Chrome</a>:<span>Tap <b>⋯</b> then <b>Open in browser</b></span>} to download your PDF and receipt.</div>}
