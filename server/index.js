@@ -89,6 +89,8 @@ const subLimit = rateLimit({windowMs: 6e5, limit: 5, standardHeaders: true, mess
 const newId = () => `UNS-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 const isDup = e => /constraint|unique/i.test(String(e && e.message));
 
+// Used by the always-on "waking up" page (waking/) to know when this service is awake. No DB call, so it is instant.
+api.get('/health', (q_, r) => { r.set({'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'}); r.json({ok: true}); });
 api.get('/config', (q_, r) => r.json({instagram: process.env.INSTAGRAM_URL || null}));
 api.get('/question', h(async (_, r) => { const x = await one('SELECT id,text FROM questions WHERE active=1 ORDER BY id DESC LIMIT 1'); r.json(x || {id: 0, text: ''}); }));
 

@@ -42,3 +42,14 @@ Set `ADMIN_ID` and `ADMIN_PASSWORD` (min 10 characters) in the env. The admin lo
 - Without these two vars, step 2 above applies (a random admin is created once and printed).
 
 Notes: the first request after idle takes ~1 min (cold start). Set `SESSION_SECRET` — without it a secret file is written to Render's temporary disk and admin sessions reset on every restart. The Render log shows `[db: Turso]` when it is set up correctly.
+
+## "Waking up" page (no blank screen while Render starts)
+Render's free web service sleeps after 15 min idle, and while it wakes (~1 min) it cannot serve anything itself. So the waiting page lives on a **Render Static Site**, which never sleeps:
+
+- People open the static site URL (share this one). It shows a themed "Some letters take a moment to arrive" page and checks `GET /api/health` on the web service every few seconds.
+- As soon as the web service answers, it opens the real site at the same path (deep links like `/archive/UNS-...` keep working). If the service is already awake, this happens in under a second.
+
+Setup: Render → New → **Static Site** → same GitHub repo:
+- Build command: `node waking/build.mjs`   Publish directory: `waking/dist`
+- Env: `APP_URL=https://<your-web-service>.onrender.com`
+- Redirects/Rewrites → add rule: Source `/*`, Destination `/index.html`, Action **Rewrite**

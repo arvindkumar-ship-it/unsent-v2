@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>unsent. — The Unsent Department</title>
+<meta name="description" content="For everything left unsaid. An anonymous archive of human emotions."/>
+<meta property="og:title" content="unsent. — The Unsent Department"/>
+<meta property="og:description" content="For everything left unsaid."/>
+<meta name="robots" content="noindex"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23581D2B'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23F7F3EB' font-family='serif' font-style='italic'%3Eu%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root{--ivory:#F7F3EB;--oat:#E7DFD2;--wine:#581D2B;--ink:#242321;--taupe:#B5A89A;--warm:#FFFCF7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--ivory);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  ::selection{background:var(--wine);color:var(--ivory)}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+  .serif{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1;letter-spacing:-.02em}
+  .hand{font-family:'Caveat',cursive}
+
+  /* hidden for the first moment: if the site is already awake, people never see a flash */
+  main{min-height:100%;display:grid;place-items:center;padding:2rem 1.25rem;opacity:0;animation:in .9s ease .7s forwards}
+  @keyframes in{to{opacity:1}}
+  .wrap{width:100%;max-width:560px;text-align:center}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.2rem}
+  .logo{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.7rem}
+  .logo b{color:var(--wine);font-weight:500}
+
+  /* envelope */
+  .env{position:relative;width:min(400px,86vw);aspect-ratio:4/3;margin:0 auto;transform:rotate(-2deg)}
+  .float{position:absolute;inset:0;animation:float 6s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-7px)}}
+  .paper{position:absolute;left:9%;right:9%;top:2%;bottom:40%;background:var(--warm);box-shadow:0 4px 10px rgba(36,35,33,.12);padding:14px 18px;transform:rotate(1.5deg);overflow:hidden;text-align:left;animation:peek 4.5s ease-in-out infinite}
+  @keyframes peek{50%{transform:rotate(1.5deg) translateY(-10px)}}
+  .paper p{color:var(--wine);font-size:1.25rem;line-height:1.4rem}
+  .paper i{display:block;height:1px;background:var(--ink);opacity:.35;margin-top:9px}
+  .env svg.body{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 28px rgba(36,35,33,.18))}
+  .stamp{position:absolute;right:8%;top:34%;width:62px;background:var(--oat);border:2px dashed var(--taupe);padding:5px;transform:rotate(3deg)}
+  .stamp div{background:rgba(88,29,43,.9);height:48px;display:grid;place-items:center;color:var(--ivory);font-size:7px;line-height:1.3;text-align:center}
+  .seal{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+
+  h1{font-size:clamp(2.3rem,7vw,3.4rem);margin-top:2.2rem}
+  h1 em{color:var(--wine)}
+  .sub{margin-top:1rem;color:rgba(36,35,33,.72);font-size:1.02rem;line-height:1.6}
+  .line{margin-top:1.6rem;min-height:2.2rem;color:var(--wine);font-size:1.6rem;transition:opacity .6s}
+  .bar{position:relative;height:2px;background:var(--oat);margin:1.6rem auto 0;width:min(320px,80%);overflow:hidden}
+  .bar::after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:var(--wine);animation:run 1.8s ease-in-out infinite}
+  @keyframes run{to{left:100%}}
+  .meta{margin-top:.9rem;color:rgba(36,35,33,.55)}
+  .late{display:none;margin-top:1.4rem}
+  .late p{color:rgba(36,35,33,.7);font-size:.95rem}
+  .btn{margin-top:.9rem;display:inline-flex;padding:.8rem 1.5rem;background:var(--wine);color:var(--ivory);border:1px solid var(--wine);font:inherit;font-size:.9rem;letter-spacing:.02em;cursor:pointer;transition:.25s;text-decoration:none}
+  .btn:hover{background:var(--ink);border-color:var(--ink)}
+  footer{margin-top:2.6rem;color:rgba(36,35,33,.45)}
+  .done .bar::after{animation:none;left:0;width:100%;transition:width .5s}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}main{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <header><span class="logo">unsent<b>.</b></span><span class="lbl">The Unsent Department</span></header>
+
+    <div class="env" aria-hidden="true">
+      <div class="float">
+        <div class="paper"><p class="hand">to someone, somewhere.</p><i style="width:90%"></i><i style="width:100%"></i><i style="width:70%"></i><i style="width:95%"></i></div>
+        <svg class="body" viewBox="0 0 520 390"><rect x="10" y="90" width="500" height="290" fill="#FFFCF7"/><path d="M10 380L260 220 510 380" fill="#EFE8DA"/><path d="M10 90L260 290 510 90" stroke="#E7DFD2" stroke-width="2" fill="#F7F3EB"/><rect x="10" y="90" width="500" height="290" fill="none" stroke="#E7DFD2"/></svg>
+        <div class="stamp"><div class="lbl">UNSENT<br/>2026</div></div>
+        <div class="seal"><svg width="70" height="70" viewBox="0 0 64 64"><path d="M32 3c6 0 9 5 15 6s9 7 8 13 5 9 3 15-9 9-12 14-8 8-14 7-9-6-15-8S6 44 7 38s-3-9 0-15 8-8 11-12S26 3 32 3z" fill="#581D2B"/><circle cx="32" cy="32" r="19" fill="none" stroke="#7a2e40" stroke-width="2"/><text x="32" y="42" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="30" fill="#e9c9cf">u</text></svg></div>
+      </div>
+    </div>
+
+    <h1 class="serif" id="title">Some letters take <em>a moment</em> to arrive.</h1>
+    <p class="sub" id="sub">Our little post office was asleep. We're lighting the lamps and opening the mailroom for you — this usually takes less than a minute.</p>
+    <p class="line hand" id="line" aria-live="polite">Warming up the ink…</p>
+    <div class="bar" aria-hidden="true"></div>
+    <p class="meta lbl" id="meta">Waking the department · 0s</p>
+
+    <div class="late" id="late">
+      <p>Still waking up. Thank you for staying — the best words were always worth the wait.</p>
+      <a class="btn" id="now" href="#">Try opening it now</a>
+    </div>
+
+    <footer class="lbl">For everything left unsaid.</footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  // Filled in at build time from the APP_URL env (see waking/build.mjs).
+  var APP = '__APP_URL__'.replace(/\/+$/, '');
+  var target = APP + location.pathname + location.search + location.hash; // keeps deep links like /archive/UNS-...
+  var lines = [
+    'Warming up the ink…',
+    'Dusting off the archive…',
+    'Sorting today’s mail…',
+    'Good things are worth the wait.',
+    'The words you kept inside have waited this long. A few more seconds won’t hurt.',
+    'Unfolding the paper, smoothing the creases…',
+    'Somewhere, someone just found the courage to write.',
+    'Almost there. Breathe in, breathe out.'
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var start = Date.now(), i = 0, done = false;
+
+  $('now').href = target;
+
+  setInterval(function () {
+    if (done) return;
+    var el = $('line');
+    el.style.opacity = 0;
+    setTimeout(function () { i = (i + 1) % lines.length; el.textContent = lines[i]; el.style.opacity = 1; }, 600);
+  }, 4200);
+
+  setInterval(function () {
+    if (done) return;
+    var s = Math.round((Date.now() - start) / 1000);
+    $('meta').textContent = 'Waking the department · ' + s + 's';
+    if (s >= 75) $('late').style.display = 'block';
+  }, 1000);
+
+  function go() {
+    done = true;
+    document.body.classList.add('done');
+    $('line').textContent = 'The doors are open. Come in.';
+    $('meta').textContent = 'Opening unsent.';
+    setTimeout(function () { location.replace(target); }, 500);
+  }
+
+  function ping() {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = ctrl && setTimeout(function () { ctrl.abort(); }, 10000);
+    fetch(APP + '/api/health?t=' + Date.now(), { cache: 'no-store', signal: ctrl && ctrl.signal })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (t) clearTimeout(t); if (j && j.ok) go(); else retry(); })
+      .catch(function () { if (t) clearTimeout(t); retry(); });
+  }
+  function retry() { if (!done) setTimeout(ping, 2500); }
+
+  if (APP.indexOf('http') !== 0) {
+    $('meta').textContent = 'Setup needed: APP_URL is not set';
+    return;
+  }
+  ping();
+})();
+</script>
+</body>
+</html>
