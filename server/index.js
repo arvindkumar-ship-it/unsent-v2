@@ -40,7 +40,20 @@ if (!(await all('PRAGMA table_info(letters)')).some(c => c.name === 'is_private'
 
 await q('INSERT INTO questions(text,active) SELECT ?,1 WHERE NOT EXISTS(SELECT 1 FROM questions)', ['What is something you wish you had said when you still had the chance?']);
 
-{ // first-time admin (atomic: only one process can create it; password is printed only by the process that did)
+// Admin login. Two modes:
+// 1) ADMIN_ID + ADMIN_PASSWORD env set -> that login is always used (same after every restart/redeploy).
+//    The env is the source of truth: change the password in Render env, not in the dashboard.
+// 2) Not set -> a random admin is created once (only if none exists) and printed in the log.
+const ENV_ADMIN_ID = (process.env.ADMIN_ID || '').trim(), ENV_ADMIN_PW = process.env.ADMIN_PASSWORD || '';
+const envAdmin = !!(ENV_ADMIN_ID && ENV_ADMIN_PW);
+if (envAdmin) {
+  if (ENV_ADMIN_PW.length < 10) { console.error('ADMIN_PASSWORD must be at least 10 characters.'); process.exit(1); }
+  const a = await one('SELECT id,admin_id,hash,must_change FROM admins ORDER BY id LIMIT 1');
+  if (!a) await q('INSERT INTO admins(admin_id,hash,must_change) VALUES(?,?,0)', [ENV_ADMIN_ID, bcrypt.hashSync(ENV_ADMIN_PW, 12)]);
+  else if (a.admin_id !== ENV_ADMIN_ID || a.must_change || !bcrypt.compareSync(ENV_ADMIN_PW, a.hash)) // env changed -> apply it and log everyone out
+    await tx([['DELETE FROM admins WHERE id<>?', [a.id]], ['UPDATE admins SET admin_id=?,hash=?,must_change=0 WHERE id=?', [ENV_ADMIN_ID, bcrypt.hashSync(ENV_ADMIN_PW, 12), a.id]], ['DELETE FROM sessions']]);
+  console.log(`Admin login is set from env (ADMIN_ID=${ENV_ADMIN_ID}).`);
+} else { // first-time admin (atomic: only one process can create it; password is printed only by the process that did)
   const id = 'UD-' + crypto.randomBytes(3).toString('hex').toUpperCase(), pw = crypto.randomBytes(12).toString('base64url');
   const r = await q('INSERT INTO admins(admin_id,hash) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM admins)', [id, bcrypt.hashSync(pw, 12)]);
   if (r.rowsAffected) console.log(`\n=========== FIRST-TIME ADMIN SETUP (shown once) ===========\n Admin ID : ${id}\n Password : ${pw}\n You must change this password after first login.\n ==========================================================\n`);
@@ -136,6 +149,7 @@ const guard = h(async (req, res, next) => {
 A.post('/logout', (q_, r) => q_.session.destroy(() => { r.clearCookie('unsent.sid'); r.json({ok: true}); }));
 A.get('/me', guard, (q_, r) => r.json({adminId: q_.admin.admin_id, mustChange: !!q_.admin.must_change}));
 A.post('/password', guard, h(async (req, res) => {
+  if (envAdmin) return E(res, 400, 'The admin password is set by ADMIN_PASSWORD in the server env. Change it there and redeploy.');
   const p = z.object({current: z.string(), next: z.string().min(10).max(100)}).safeParse(req.body); if (!p.success) return E(res, 400, 'New password must be at least 10 characters.');
   const a = await one('SELECT hash FROM admins WHERE id=?', [req.admin.id]); if (!bcrypt.compareSync(p.data.current, a.hash)) return E(res, 400, 'Current password is incorrect.');
   await q('UPDATE admins SET hash=?,must_change=0 WHERE id=?', [bcrypt.hashSync(p.data.next, 12), req.admin.id]); res.json({ok: true});
