@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';import {Routes,Route,Link,useLocation} from 'react-router-dom';import {ArrowUpRight,Instagram} from 'lucide-react';
-import {Nav,Footer,Envelope,Emblem,DEPTS,api,deptName,fmt,Wordmark} from './ui';import Write,{Receipt} from './Write';import {ArchivePage,LetterPage} from './Archive';import {AdminLogin,AdminDashboard} from './Admin';import Suggestions from './Suggestions';
+import {Nav,Footer,Envelope,Emblem,DEPTS,api,deptName,fmt,Wordmark} from './ui';import Write,{Receipt} from './Write';import {ArchivePage,LetterPage} from './Archive';import {AdminLogin,AdminDashboard} from './Admin';import Suggestions from './Suggestions';import InAppGate,{shouldShowGate} from './InAppGate';
 function Home(){const [q,setQ]=useState('');const [items,setItems]=useState<any[]>([]);const [ig,setIg]=useState<string|null>(null);
  useEffect(()=>{api('/api/question').then(d=>setQ(d.text)).catch(()=>{});api('/api/archive?limit=3').then(d=>setItems(d.items)).catch(()=>{});api('/api/config').then(c=>setIg(c.instagram)).catch(()=>{})},[]);
  const spans=['md:col-span-7','md:col-span-5','md:col-span-4','md:col-span-4','md:col-span-4','md:col-span-8','md:col-span-4','md:col-span-8'];
@@ -46,4 +46,5 @@ function Story(){const {hash}=useLocation();useEffect(()=>{hash&&document.queryS
   <S id="privacy" t="Privacy policy"><p>Private letters are never stored . For letters you allow to be published, we store the letter. We use no tracking accounts. Admin sessions use a cookie; visitors get none.</p></S>
  <S t="Contact"><p>Write to the department via the Instagram link in the footer, once configured.</p></S></div><Footer/></>}
 export default function App(){const {pathname}=useLocation();useEffect(()=>{if(!location.hash)scrollTo(0,0)},[pathname]);
+ const [gate,setGate]=useState(()=>shouldShowGate(pathname));if(gate)return <InAppGate onStay={()=>setGate(false)}/>;
  return <Routes><Route path="/" element={<Home/>}/><Route path="/write" element={<><Nav/><Write/></>}/><Route path="/receipt/:id" element={<Receipt/>}/><Route path="/archive" element={<ArchivePage/>}/><Route path="/archive/:id" element={<LetterPage/>}/><Route path="/story" element={<Story/>}/><Route path="/suggestions" element={<Suggestions/>}/><Route path="/admin/login" element={<AdminLogin/>}/><Route path="/admin/dashboard" element={<AdminDashboard/>}/><Route path="*" element={<><Nav/><p className="h-serif text-6xl p-20">Nothing here. <Link to="/" className="text-wine italic">Go home.</Link></p></>}/></Routes>}
