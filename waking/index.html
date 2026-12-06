@@ -57,12 +57,20 @@
   .late p{color:rgba(36,35,33,.7);font-size:.95rem}
   .btn{margin-top:.9rem;display:inline-flex;padding:.8rem 1.5rem;background:var(--wine);color:var(--ivory);border:1px solid var(--wine);font:inherit;font-size:.9rem;letter-spacing:.02em;cursor:pointer;transition:.25s;text-decoration:none}
   .btn:hover{background:var(--ink);border-color:var(--ink)}
+  .ig{display:none;position:sticky;top:0;z-index:60;background:var(--wine);color:var(--ivory);padding:.85rem 1rem;text-align:center;font-size:.9rem;line-height:1.45}
+  .ig a{display:inline-block;margin-top:.55rem;padding:.6rem 1.2rem;background:var(--ivory);color:var(--wine);text-decoration:none;font-weight:500;letter-spacing:.02em}
+  .ig small{display:block;margin-top:.5rem;opacity:.8;font-size:.78rem}
   footer{margin-top:2.6rem;color:rgba(36,35,33,.45)}
   .done .bar::after{animation:none;left:0;width:100%;transition:width .5s}
   @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}main{opacity:1}}
 </style>
 </head>
 <body>
+<div class="ig" id="ig" role="region" aria-label="Open in browser">
+  You're inside Instagram. For the best experience, open unsent. in your browser.<br/>
+  <a id="igbtn" href="#">Open in Chrome</a>
+  <small id="ighint">Or tap ⋯ at the top right → Open in external browser</small>
+</div>
 <main>
   <div class="wrap">
     <header><span class="logo">unsent<b>.</b></span><span class="lbl">The Unsent Department</span></header>
@@ -110,6 +118,26 @@
   var start = Date.now(), i = 0, done = false;
 
   $('now').href = target;
+  // Instagram / Facebook in-app browser -> offer to open this page in the real browser
+  var ua = navigator.userAgent || '';
+  if (/Instagram|FBAN|FBAV/i.test(ua)) {
+    var here = location.href, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+    var btn = $('igbtn');
+    $('ig').style.display = 'block';
+    if (android) {
+      // opens this same waiting page in Chrome; if Chrome is missing, falls back to the default browser
+      var intent = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(here) + ';end';
+      btn.href = intent;
+      try { if (!sessionStorage.getItem('igTried')) { sessionStorage.setItem('igTried', '1'); location.href = intent; } } catch (e) {}
+    } else if (ios) {
+      btn.textContent = 'Open in Safari';
+      btn.href = 'x-safari-' + here; // works on many iOS versions; the hint below covers the rest
+      $('ighint').textContent = 'If nothing happens: tap ⋯ at the top right → Open in external browser';
+    } else {
+      btn.href = here; btn.target = '_blank';
+    }
+  }
+
 
   setInterval(function () {
     if (done) return;
